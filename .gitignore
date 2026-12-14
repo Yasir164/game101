@@ -1,0 +1,21 @@
+# Downloaded and generated files
+node_modules/
+dist/
+coverage/
+*.log
+
+# Secrets
+.env
+.env.*
+
+# Editor, system and personal files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+
+# Never commit game ROMs
+*.gba
+*.gbc
+*.gb
