@@ -40,6 +40,7 @@ Turn-based, two against one or two. Your party is fixed: you and Wren.
   it, and at zero they stop fighting. Clues come from earlier dialogue, so paying
   attention to the story helps you in battle.
   Bad choices raise it, and each one can only be used once, so talking can be ruined.
+  How you open the conversation before a fight sets how much Resolve they start with.
 - **One voice at a time:** only one of you can talk each round, so the other can guard.
 - **Enemy plans are visible:** you see what the enemy will do next turn, so each turn
   is a decision and not a guess.

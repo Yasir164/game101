@@ -95,7 +95,7 @@ export class FighterView extends GameObjects.Container {
 }
 
 /** Each element has its own shape, so it can be told apart without colour. */
-function makeShape(scene: Scene, { element }: Fighter): GameObjects.Shape {
+export function makeShape(scene: Scene, { element }: Fighter): GameObjects.Shape {
   const fill = ELEMENT_FILLS[element];
   switch (element) {
     case 'flame':
