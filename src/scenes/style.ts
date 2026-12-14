@@ -2,6 +2,8 @@ import type { Element } from '../battle/types';
 
 export const WIDTH = 1280;
 export const HEIGHT = 720;
+/** Where the text panel at the bottom starts. */
+export const PANEL_TOP = 460;
 
 export const COLOURS = {
   text: '#f4efe4',

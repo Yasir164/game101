@@ -1,6 +1,5 @@
 import { Scene } from 'phaser';
-import { CORIN } from '../data/corin';
-import { PARTY } from '../data/party';
+import { playCorinScene } from './story';
 import { COLOURS, HEIGHT, pressOf, textStyle, WIDTH } from './style';
 
 export class TitleScene extends Scene {
@@ -16,10 +15,10 @@ export class TitleScene extends Scene {
         color: COLOURS.highlight,
       })
       .setOrigin(0.5);
-    this.add.text(WIDTH / 2, HEIGHT / 2 + 60, 'Press Enter to face Corin', textStyle(28)).setOrigin(0.5);
+    this.add.text(WIDTH / 2, HEIGHT / 2 + 60, 'Press Enter to begin', textStyle(28)).setOrigin(0.5);
 
     this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
-      if (pressOf(event) === 'confirm') this.scene.start('battle', { heroes: PARTY, enemies: [CORIN] });
+      if (pressOf(event) === 'confirm') playCorinScene(this.scene);
     });
   }
 }

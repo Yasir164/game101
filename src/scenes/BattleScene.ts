@@ -2,16 +2,18 @@ import { type GameObjects, Scene } from 'phaser';
 import { isFighting, playRound, startBattle } from '../battle/battle';
 import { describeEvent, describePlan } from '../battle/describe';
 import { BattleMenu } from '../battle/menu';
-import type { BattleEvent, BattleState, Choice, Enemy, Fighter } from '../battle/types';
+import type { BattleEvent, BattleState, Choice, Enemy, Fighter, Outcome } from '../battle/types';
 import { FighterView } from './FighterView';
-import { COLOURS, FILLS, HEIGHT, pressOf, textStyle, WIDTH } from './style';
+import { OptionList } from './OptionList';
+import { COLOURS, FILLS, HEIGHT, PANEL_TOP, pressOf, type Press, textStyle, WIDTH } from './style';
 
 export interface BattleSetup {
   readonly heroes: readonly Fighter[];
   readonly enemies: readonly Enemy[];
+  /** Called once the player has read how it ended. */
+  readonly onDone: (outcome: Outcome) => void;
 }
 
-const PANEL_TOP = 460;
 const OPTIONS_TOP = PANEL_TOP + 58;
 const FIGHTERS_Y = 200;
 const EVENT_MS = 1600;
@@ -21,13 +23,12 @@ export class BattleScene extends Scene {
   private setup!: BattleSetup;
   private battle!: BattleState;
   private menu: BattleMenu | null = null;
-  private selected = 0;
   private skipWait: (() => void) | null = null;
 
   private views = new Map<string, FighterView>();
   private planText!: GameObjects.Text;
   private heading!: GameObjects.Text;
-  private optionTexts: GameObjects.Text[] = [];
+  private list!: OptionList;
   private detail!: GameObjects.Text;
   private hint!: GameObjects.Text;
 
@@ -40,7 +41,6 @@ export class BattleScene extends Scene {
     this.menu = null;
     this.skipWait = null;
     this.views = new Map();
-    this.optionTexts = [];
   }
 
   create(): void {
@@ -57,6 +57,7 @@ export class BattleScene extends Scene {
     this.add.rectangle(0, PANEL_TOP, WIDTH, HEIGHT - PANEL_TOP, FILLS.panel).setOrigin(0);
     this.heading = this.add.text(60, PANEL_TOP + 16, '', { ...textStyle(26), wordWrap: { width: WIDTH - 120 } });
     this.detail = this.add.text(700, OPTIONS_TOP, '', { ...textStyle(24, COLOURS.muted), wordWrap: { width: 520 } });
+    this.list = new OptionList(this, 60, OPTIONS_TOP);
     this.hint = this.add.text(WIDTH - 60, HEIGHT - 10, '', textStyle(18, COLOURS.muted)).setOrigin(1, 1);
     this.add.text(60, HEIGHT - 10, 'Flame beats Shade, Shade beats Tide, Tide beats Flame', textStyle(18, COLOURS.muted)).setOrigin(0, 1);
 
@@ -73,22 +74,21 @@ export class BattleScene extends Scene {
     } else if (this.menu) {
       this.useMenu(this.menu, press);
     } else if (this.battle.outcome) {
-      if (press === 'confirm') this.scene.restart(this.setup);
-      if (press === 'back') this.scene.start('title');
+      if (press === 'confirm') this.setup.onDone(this.battle.outcome);
     }
   }
 
-  private useMenu(menu: BattleMenu, press: 'confirm' | 'back' | 'up' | 'down'): void {
-    const count = menu.options.length;
-    if (press === 'up') this.selected = (this.selected + count - 1) % count;
-    if (press === 'down') this.selected = (this.selected + 1) % count;
+  private useMenu(menu: BattleMenu, press: Press): void {
+    if (press === 'up' || press === 'down') {
+      this.list.move(press === 'up' ? -1 : 1);
+      this.drawDetail(menu);
+      return;
+    }
     if (press === 'back') {
       menu.back();
-      this.selected = 0;
-    }
-    if (press === 'confirm' && !menu.options[this.selected]?.disabled) {
-      const choices = menu.pick(this.selected);
-      this.selected = 0;
+    } else {
+      if (menu.options[this.list.selected]?.disabled) return;
+      const choices = menu.pick(this.list.selected);
       if (choices) {
         void this.playChoices(choices);
         return;
@@ -99,7 +99,6 @@ export class BattleScene extends Scene {
 
   private startChoosing(): void {
     this.menu = new BattleMenu(this.battle);
-    this.selected = 0;
     this.drawPlans();
     this.drawMenu(this.menu);
   }
@@ -113,31 +112,21 @@ export class BattleScene extends Scene {
 
   private drawMenu(menu: BattleMenu): void {
     this.heading.setText(menu.title);
-    this.clearOptions();
-    menu.options.forEach((option, i) => {
-      const chosen = i === this.selected;
-      const colour = option.disabled ? COLOURS.muted : chosen ? COLOURS.highlight : COLOURS.text;
-      this.optionTexts.push(
-        this.add
-          .text(60, OPTIONS_TOP + i * 30, `${chosen ? '▶' : '   '} ${option.label}`, textStyle(24, colour))
-          .setAlpha(option.disabled ? 0.6 : 1),
-      );
-    });
-    this.detail.setText(menu.options[this.selected]?.detail ?? '');
+    this.list.show(menu.options);
+    this.drawDetail(menu);
     this.hint.setText('↑ ↓ choose   Enter select   Esc back');
   }
 
-  private clearOptions(): void {
-    for (const text of this.optionTexts) text.destroy();
-    this.optionTexts = [];
-    this.detail.setText('');
+  private drawDetail(menu: BattleMenu): void {
+    this.detail.setText(menu.options[this.list.selected]?.detail ?? '');
   }
 
   private async playChoices(choices: readonly Choice[]): Promise<void> {
     const before = this.battle;
     const { state, events } = playRound(before, choices, Math.random);
     this.menu = null;
-    this.clearOptions();
+    this.list.hide();
+    this.detail.setText('');
     this.hint.setText('Enter next');
 
     const health = new Map([...before.heroes, ...before.enemies].map((f) => [f.fighter.id, f.health]));
@@ -153,7 +142,7 @@ export class BattleScene extends Scene {
     if (state.outcome) {
       this.planText.setText('');
       for (const view of this.views.values()) view.setTargeted(false);
-      this.hint.setText('Enter fight again   Esc title');
+      this.hint.setText('Enter continue');
     } else {
       this.startChoosing();
     }
