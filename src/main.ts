@@ -1,13 +1,14 @@
 import { AUTO, Game, Scale } from 'phaser';
+import { BattleScene } from './scenes/BattleScene';
+import { HEIGHT, WIDTH } from './scenes/style';
 import { TitleScene } from './scenes/TitleScene';
 
 new Game({
   type: AUTO,
   parent: 'game',
-  width: 640,
-  height: 360,
+  width: WIDTH,
+  height: HEIGHT,
   backgroundColor: '#141828',
-  pixelArt: true,
   scale: { mode: Scale.FIT, autoCenter: Scale.CENTER_BOTH },
-  scene: [TitleScene],
+  scene: [TitleScene, BattleScene],
 });

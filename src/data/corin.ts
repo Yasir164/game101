@@ -16,10 +16,10 @@ export const CORIN: Enemy = {
     { kind: 'guard', id: 'step-back', name: 'Step Back' },
   ],
   topics: [
-    { id: 'what-did-you-see', text: 'What did you see at the lighthouse?', resolveChange: -12 },
-    { id: 'you-are-scared', text: "You're not angry. You're scared.", resolveChange: -12 },
-    { id: 'we-can-help', text: "You don't have to do this alone.", resolveChange: -12 },
-    { id: 'coward', text: 'Only a coward works in the dark.', resolveChange: 6 },
     { id: 'teacher-ashamed', text: 'Our teacher would be ashamed of you.', resolveChange: 6 },
+    { id: 'what-did-you-see', text: 'What did you see at the lighthouse?', resolveChange: -12 },
+    { id: 'coward', text: 'Only a coward works in the dark.', resolveChange: 6 },
+    { id: 'we-can-help', text: "You don't have to do this alone.", resolveChange: -12 },
+    { id: 'you-are-scared', text: "You're not angry. You're scared.", resolveChange: -12 },
   ],
 };
